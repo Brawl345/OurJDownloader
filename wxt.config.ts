@@ -7,6 +7,8 @@ const UPDATE_BASE =
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
   srcDir: '.',
+  // Forced to MV3 on every browser, including Firefox: the Click'n'Load flow
+  // needs declarativeNetRequest, which only exists under MV3.
   manifestVersion: 3,
   manifest: ({ browser, mode }) => {
     // Self-hosted update endpoints only matter for production GitHub builds.
