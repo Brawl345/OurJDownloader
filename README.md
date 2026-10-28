@@ -11,21 +11,17 @@ Built with [WXT](https://wxt.dev) + Vue 3, tested with Vitest.
 Requires Node 22 and npm.
 
 ```bash
-npm install          # install deps (runs `wxt prepare`)
-npm run dev          # run in Chrome with HMR
-npm run dev:firefox  # run in Firefox
-npm test             # unit tests (Vitest)
-npm run lint:types   # type check (vue-tsc)
-npm run lint:code    # lint (Biome)
+npm install
+npm run dev
 ```
 
-## Build
+`npm run dev:firefox` starts Firefox instead. `npm run check` runs type checks, Biome, the tests and `web-ext lint`.
 
-```bash
-npm run build          # -> .output/chrome-mv3
-npm run build:firefox  # -> .output/firefox-mv3
-npm run zip            # packaged extension
-```
+## Release
+
+Write the changes under `## Unreleased` in `CHANGES.md`, then run `npm run release -- <version>`. `npm run release -- --dry-run <version>` builds the packages into `output/` without committing anything.
+
+The release packs a CRX (signed with `public.pem`, which must never be regenerated because the Chrome extension ID derives from it) and an unsigned XPI, writes `updates.xml` and `updates.json`, pushes the commit and tag and creates a GitHub release with both files. Installed copies update through these manifests.
 
 ## Setup
 

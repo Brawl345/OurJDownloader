@@ -1,26 +1,37 @@
 {
   "name": "ourjdownloader",
-  "description": "OurJDownloader",
   "version": "2.0.4",
+  "description": "OurJDownloader",
+  "private": true,
+  "type": "module",
   "author": "Brawl345",
   "license": "Unlicense",
   "repository": {
     "url": "https://github.com/Brawl345/ourjdownloader"
   },
-  "type": "module",
+  "release": {
+    "channel": "github",
+    "browsers": [
+      "chrome",
+      "firefox"
+    ]
+  },
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
+    "build-for-amo": "npm run build:firefox",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
+    "check": "npm run lint:types && npm run lint:code && npm test && npm run lint:ext",
     "lint:types": "wxt prepare && vue-tsc --noEmit",
     "lint:code": "biome lint",
     "lint:code-fix": "biome lint --fix",
+    "lint:ext": "npm run build:firefox && web-ext lint --no-config-discovery --self-hosted -s .output/firefox",
     "format": "biome format --fix",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "release": "tsx scripts/release.ts"
   },
@@ -42,6 +53,7 @@
     "typescript": "6.0.3",
     "vitest": "4.1.7",
     "vue-tsc": "3.3.3",
+    "web-ext": "10.8.0",
     "wxt": "0.20.26"
   }
 }
