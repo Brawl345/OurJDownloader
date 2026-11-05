@@ -50,7 +50,7 @@ export async function decryptCNL(
 
   const links = decryptedLinks
     .replace(/.*http/, 'http')
-    .replaceAll(/\s+/g, '\n')
+    .replaceAll(/[\s\p{Cc}]+/gu, '\n')
     .trim()
     .split('\n')
     .filter((link) => link.trim().length > 0);

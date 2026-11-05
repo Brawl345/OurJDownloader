@@ -6,6 +6,7 @@ import { decryptCNL, extractFormData } from './cnl-service';
 import type { CNLRequestData } from './cnl-types';
 
 const RULESET_ID = 'cnl_rules';
+const FLAG_SCRIPT_ID = 'jdownloader-flag';
 
 function notify(message: string): void {
   browser.notifications?.create({
@@ -64,6 +65,34 @@ export async function updateRulesetState(enabled: boolean): Promise<void> {
     );
   } catch (error) {
     console.error('CNL: Failed to update ruleset state:', error);
+  }
+  await updateFlagScript(enabled);
+}
+
+// filecrypt's helper.html CSP blocks 127.0.0.1:9666/jdcheck.js, so set the flag in the page directly.
+async function updateFlagScript(enabled: boolean): Promise<void> {
+  try {
+    const registered = await browser.scripting.getRegisteredContentScripts({
+      ids: [FLAG_SCRIPT_ID],
+    });
+    if (registered.length > 0) {
+      await browser.scripting.unregisterContentScripts({
+        ids: [FLAG_SCRIPT_ID],
+      });
+    }
+    if (enabled) {
+      await browser.scripting.registerContentScripts([
+        {
+          id: FLAG_SCRIPT_ID,
+          js: ['content/jdownloader-flag.js'],
+          matches: ['*://filecrypt.cc/helper.html*'],
+          runAt: 'document_start',
+          world: 'MAIN',
+        },
+      ]);
+    }
+  } catch (error) {
+    console.error('CNL: Failed to update flag script:', error);
   }
 }
 

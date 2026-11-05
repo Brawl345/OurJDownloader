@@ -39,6 +39,7 @@ export default defineConfig({
         'notifications',
         'storage',
         'declarativeNetRequest',
+        'scripting',
         'webRequest',
       ],
       host_permissions: ['http://*/*', 'https://*/*'],
@@ -60,7 +61,7 @@ export default defineConfig({
       browser_specific_settings: {
         gecko: {
           id: 'ourjdownloader@brawl345.github.com',
-          strict_min_version: '140.0',
+          strict_min_version: '142.0',
           data_collection_permissions: {
             required: ['authenticationInfo'],
           },

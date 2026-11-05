@@ -64,6 +64,13 @@ describe('decryptCNL', () => {
     expect(result.sourceUrl).toBe('http://source.example');
   });
 
+  it('strips trailing padding bytes', async () => {
+    const result = await decryptCNL({
+      urls: ['http://a.example/x\r\nhttp://b.example/y\0\0\x10\x10'],
+    });
+    expect(result.links).toEqual(['http://a.example/x', 'http://b.example/y']);
+  });
+
   it('handles the plaintext urls path', async () => {
     const result = await decryptCNL({
       urls: ['http://a.example/x\nhttp://b.example/y'],

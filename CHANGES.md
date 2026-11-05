@@ -1,3 +1,9 @@
+## Unreleased
+
+* Fix Click'n'Load on filecrypt.cc
+* Remove leftover padding characters from decrypted links
+* Require Firefox 142 or newer
+
 ## v2.0.4
 
 * Fix session disconnects for real: the server answers dead sessions with `AUTH_FAILED` (not `TOKEN_INVALID`), which bypassed the entire recovery logic - now recovered with an automatic re-login
