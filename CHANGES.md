@@ -1,4 +1,4 @@
-## Unreleased
+## v2.0.5
 
 * Fix Click'n'Load on filecrypt.cc
 * Remove leftover padding characters from decrypted links
