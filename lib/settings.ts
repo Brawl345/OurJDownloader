@@ -17,9 +17,7 @@ export async function getGeneralOptions(): Promise<GeneralOptions> {
   return { ...DEFAULTS, ...(result[STORAGE_KEY] as Partial<GeneralOptions>) };
 }
 
-export async function setGeneralOptions(
-  options: Partial<GeneralOptions>,
-): Promise<GeneralOptions> {
+export async function setGeneralOptions(options: Partial<GeneralOptions>): Promise<GeneralOptions> {
   const next = { ...(await getGeneralOptions()), ...options };
   await browser.storage.local.set({ [STORAGE_KEY]: next });
   return next;

@@ -10,9 +10,10 @@ import {
 
 describe('parseErrorShape (docs §6.1)', () => {
   it('detects the wrapped { error: {...} } shape', () => {
-    expect(
-      parseErrorShape({ error: { src: 'DEVICE', type: 'BAD_PARAMETERS' } }),
-    ).toEqual({ src: 'DEVICE', type: 'BAD_PARAMETERS' });
+    expect(parseErrorShape({ error: { src: 'DEVICE', type: 'BAD_PARAMETERS' } })).toEqual({
+      src: 'DEVICE',
+      type: 'BAD_PARAMETERS',
+    });
   });
 
   it('detects the flat { src, type, rid } shape', () => {

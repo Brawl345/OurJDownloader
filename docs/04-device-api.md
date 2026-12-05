@@ -38,31 +38,31 @@ The plaintext you encrypt is this JSON object:
 }
 ```
 
-| Field | Value |
-|-------|-------|
-| `url` | The method path, identical to the path in the URL (e.g. `/device/ping`). |
+| Field    | Value                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
+| `url`    | The method path, identical to the path in the URL (e.g. `/device/ping`).                                     |
 | `params` | Array of the method's positional arguments. **Encoding rules in §4.3.** Omit or use `[]` for no-arg methods. |
-| `rid` | Request id (§2.1). The decrypted response echoes it; validate it. |
-| `apiVer` | Always `1`. |
+| `rid`    | Request id (§2.1). The decrypted response echoes it; validate it.                                            |
+| `apiVer` | Always `1`.                                                                                                  |
 
 ## 4.3 Parameter encoding — the important quirk
 
 `params` is a JSON **array**, one element per positional argument of the method. How each argument
 is encoded depends on its type:
 
-| Argument kind | How it goes into `params` | Example element |
-|---------------|---------------------------|-----------------|
-| **Option/query object** (a `{...}` of flags, e.g. the addLinks options or a queryLinks selector) | Serialized to a **JSON string** (double-encoded) — a *string* element whose content is JSON. | `"{\"links\":\"http://...\",\"autostart\":false}"` |
-| **Array of IDs** (link/package UUIDs) | Native JSON array. | `[123456789, 987654321]` |
-| **Plain string** (an enum value, a name) | Native JSON string. | `"DELETE_ALL"` |
-| **Number / boolean** | Native JSON value. | `true`, `2`, `1450430889576` |
+| Argument kind                                                                                    | How it goes into `params`                                                                    | Example element                                    |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **Option/query object** (a `{...}` of flags, e.g. the addLinks options or a queryLinks selector) | Serialized to a **JSON string** (double-encoded) — a _string_ element whose content is JSON. | `"{\"links\":\"http://...\",\"autostart\":false}"` |
+| **Array of IDs** (link/package UUIDs)                                                            | Native JSON array.                                                                           | `[123456789, 987654321]`                           |
+| **Plain string** (an enum value, a name)                                                         | Native JSON string.                                                                          | `"DELETE_ALL"`                                     |
+| **Number / boolean**                                                                             | Native JSON value.                                                                           | `true`, `2`, `1450430889576`                       |
 
 So a complex options object is **stringified**, while simple scalars and id-arrays are passed
 **natively**. This matches the official client and every working library.
 
 ### Why the double-encoding?
 
-The MyJDownloader server expects each *object-typed* argument to arrive as a JSON string so it can
+The MyJDownloader server expects each _object-typed_ argument to arrive as a JSON string so it can
 deserialize it into the corresponding Java POJO. Passing a raw JSON object instead of a string is
 the #1 cause of `BAD_PARAMETERS` (HTTP 400). When in doubt for an object argument: `JSON.stringify`
 it and place the resulting string in the array.
@@ -74,7 +74,9 @@ Method `/linkgrabberv2/addLinks` takes a single options object. Envelope:
 ```json
 {
   "url": "/linkgrabberv2/addLinks",
-  "params": ["{\"links\":\"https://example.com/a.zip\\nhttps://example.com/b.zip\",\"autostart\":false,\"packageName\":\"My Package\",\"destinationFolder\":null,\"downloadPassword\":null,\"extractPassword\":null,\"priority\":\"DEFAULT\",\"overwritePackagizerRules\":false}"],
+  "params": [
+    "{\"links\":\"https://example.com/a.zip\\nhttps://example.com/b.zip\",\"autostart\":false,\"packageName\":\"My Package\",\"destinationFolder\":null,\"downloadPassword\":null,\"extractPassword\":null,\"priority\":\"DEFAULT\",\"overwritePackagizerRules\":false}"
+  ],
   "rid": 1700000000000,
   "apiVer": 1
 }
@@ -87,7 +89,7 @@ Note `params[0]` is a **string** containing JSON, not an object.
 ```json
 {
   "url": "/linkgrabberv2/removeLinks",
-  "params": [[111,222], [333]],
+  "params": [[111, 222], [333]],
   "rid": 1700000000000,
   "apiVer": 1
 }
@@ -127,7 +129,7 @@ Successful decrypted response: `{ "data": true, "rid": 1700000000000 }`.
 ## 4.6 Direct connections (optional optimization — usually skip)
 
 JDownloader can expose a **local** API on the LAN. The device method
-`/device/getDirectConnectionInfos` returns candidate `ip:port` pairs. A client *may* try to reach
+`/device/getDirectConnectionInfos` returns candidate `ip:port` pairs. A client _may_ try to reach
 the device directly at `http://<ip>:<port>` (same encrypted envelope, same `deviceEncryptionToken`)
 to bypass the relay server, falling back to `api.jdownloader.org` on failure.
 

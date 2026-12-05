@@ -30,18 +30,19 @@ GET https://api.jdownloader.org/my/connect?email=<email>&appkey=<appkey>&rid=<ri
 
 **Query parameters (in this order):**
 
-| Param | Value |
-|-------|-------|
-| `email` | account email (commonly sent as typed; the *secret* always uses the lowercased form) |
-| `appkey` | a stable identifier for your application (any string, e.g. `"https://example.com"`, `"my-tool"`). It only needs to be consistent; it is part of the signed query. |
-| `rid` | request id (see §2.1) |
-| `signature` | `HMAC_SHA256(loginSecret, "/my/connect?email=...&appkey=...&rid=...")` — appended last |
+| Param       | Value                                                                                                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `email`     | account email (commonly sent as typed; the _secret_ always uses the lowercased form)                                                                              |
+| `appkey`    | a stable identifier for your application (any string, e.g. `"https://example.com"`, `"my-tool"`). It only needs to be consistent; it is part of the signed query. |
+| `rid`       | request id (see §2.1)                                                                                                                                             |
+| `signature` | `HMAC_SHA256(loginSecret, "/my/connect?email=...&appkey=...&rid=...")` — appended last                                                                            |
 
 **Signing:** the message is the path + query **without** `&signature=`:
 
 ```
 /my/connect?email=user@example.com&appkey=https://example.com&rid=1700000000000
 ```
+
 signed with the **loginSecret** bytes.
 
 **Response:** HTTP 200, body is Base64 AES ciphertext. Decrypt by splitting the **loginSecret**
@@ -79,7 +80,7 @@ echo "$resp" | base64 -d | openssl enc -aes-128-cbc -d -K "$KEY" -iv "$IV"
 
 Use when a call failed with `TOKEN_INVALID`, i.e. the session is still alive server-side but the
 encryption-token chain desynced. Obtains a **new** `sessiontoken`/`regaintoken` without credentials.
-It does **not** help against a *dead* session (`AUTH_FAILED`, see §2.5) — the reconnect itself then
+It does **not** help against a _dead_ session (`AUTH_FAILED`, see §2.5) — the reconnect itself then
 fails with `AUTH_FAILED` too.
 
 ```
@@ -91,7 +92,7 @@ GET https://api.jdownloader.org/my/reconnect?appkey=<appkey>&sessiontoken=<cur>&
   regain token to the appkey, so omitting it makes every reconnect fail and only a full `/my/connect`
   recovers. (The param name is case-insensitive: the Java client sends `regaintoken`, the browser
   addon `regainToken`.)
-- **Signed with the current `serverEncryptionToken`** (the one in effect *before* reconnecting).
+- **Signed with the current `serverEncryptionToken`** (the one in effect _before_ reconnecting).
 - Decrypt the response with that **same current `serverEncryptionToken`**.
 
 **Response** (same shape as connect):
@@ -122,7 +123,7 @@ GET https://api.jdownloader.org/my/disconnect?sessiontoken=<cur>&rid=<rid>&signa
 
 ## 2.5 Session lifecycle & when to reconnect
 
-A session goes stale eventually. Recover **reactively** — detect failure *from the actual response*.
+A session goes stale eventually. Recover **reactively** — detect failure _from the actual response_.
 The live server distinguishes two failure classes (verified empirically against the real API; both
 arrive as HTTP 403 with a **plaintext** JSON error body):
 

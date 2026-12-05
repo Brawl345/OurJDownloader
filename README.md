@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev:firefox` starts Firefox instead. `npm run check` runs type checks, Biome, the tests and `web-ext lint`.
+`npm run dev:firefox` starts Firefox instead. `npm run check` runs type checks, Oxlint, the formatting check, the tests and `web-ext lint`.
 
 ## Release
 

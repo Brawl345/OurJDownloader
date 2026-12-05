@@ -39,11 +39,9 @@ async function copy(url: string): Promise<void> {
     <div class="body">
       <div v-if="groups.manual.length" class="manual">
         <div v-for="item in groups.manual" :key="item.url" class="link">
-          <span
-            class="url"
-            :title="item.url"
-            @click="copy(item.url)"
-          >{{ copiedUrl === item.url ? t('linkCopied') : item.url }}</span>
+          <span class="url" :title="item.url" @click="copy(item.url)">{{
+            copiedUrl === item.url ? t('linkCopied') : item.url
+          }}</span>
           <button type="button" class="remove" @click="emit('remove', item.url)">×</button>
         </div>
       </div>
@@ -54,16 +52,12 @@ async function copy(url: string): Promise<void> {
           <span class="pkg-name">{{ pkg.name }}</span>
           <span class="pkg-count">{{ pkg.items.length }}</span>
         </button>
-        <div v-if="pkg.passwords.length" class="pkg-pass">
-          🔒 {{ pkg.passwords[0] }}
-        </div>
+        <div v-if="pkg.passwords.length" class="pkg-pass">🔒 {{ pkg.passwords[0] }}</div>
         <div v-show="!collapsed[pkg.name]" class="pkg-links">
           <div v-for="item in pkg.items" :key="item.url" class="link cnl">
-            <span
-              class="url"
-              :title="item.url"
-              @click="copy(item.url)"
-            >{{ copiedUrl === item.url ? t('linkCopied') : item.url }}</span>
+            <span class="url" :title="item.url" @click="copy(item.url)">{{
+              copiedUrl === item.url ? t('linkCopied') : item.url
+            }}</span>
             <button type="button" class="remove" @click="emit('remove', item.url)">×</button>
           </div>
         </div>

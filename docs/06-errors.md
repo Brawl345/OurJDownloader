@@ -14,6 +14,7 @@ An error can surface two ways:
    ```json
    { "error": { "src": "DEVICE", "type": "BAD_PARAMETERS", "data": null } }
    ```
+
    ```json
    { "src": "DEVICE", "type": "BAD_PARAMETERS", "data": null, "rid": 1700000000000 }
    ```
@@ -23,35 +24,35 @@ An error can surface two ways:
 
 ## 6.2 Error fields
 
-| Field | Meaning |
-|-------|---------|
-| `src` | Origin: `MYJD` (the MyJDownloader server) or `DEVICE` (the JDownloader instance). |
-| `type` | The error code (see §6.3). |
-| `data` | Optional extra detail (often `null`). |
+| Field  | Meaning                                                                           |
+| ------ | --------------------------------------------------------------------------------- |
+| `src`  | Origin: `MYJD` (the MyJDownloader server) or `DEVICE` (the JDownloader instance). |
+| `type` | The error code (see §6.3).                                                        |
+| `data` | Optional extra detail (often `null`).                                             |
 
 ## 6.3 Error types
 
-| Type | Meaning / typical cause | Recommended handling |
-|------|-------------------------|----------------------|
-| `TOKEN_INVALID` | The session is still alive but the request signature/encryption token is wrong (e.g. a desynced server-token chain). | **Reconnect** (`/my/reconnect`) and retry once; else re-`connect`. |
-| `SESSION` / `SESSION_EXPIRED` | Session expired. | Same as `TOKEN_INVALID`. |
-| `AUTH_FAILED` | Two distinct cases (verified against the live API): from `/my/connect` it means wrong email/password; from any **session-scoped call** (incl. `/my/reconnect`) it means the session is **dead server-side** (expired, rotated away, unknown sessiontoken). | From `/my/connect`: surface to user, do not retry. From a session call: re-`connect` once (a reconnect would also fail with `AUTH_FAILED`). |
-| `CHALLENGE_FAILED` | Signature/handshake mismatch. | Check your signing (exact query string, correct token bytes). |
-| `EMAIL_INVALID` / `EMAIL_FORBIDDEN` | Bad/blocked email. | User error. |
-| `ERROR_EMAIL_NOT_CONFIRMED` | Account email not confirmed. | User must confirm. |
-| `BAD_PARAMETERS` | Wrong `params` shape — **usually an object passed raw instead of stringified** (§4.3), or wrong arity. | Fix encoding. |
-| `BAD_REQUEST` | Malformed request/envelope. | Check envelope JSON, content-type. |
-| `API_COMMAND_NOT_FOUND` | Unknown method path. | Typo in `url`/path. |
-| `API_INTERFACE_NOT_FOUND` | Unknown namespace. | Typo. |
-| `METHOD_FORBIDDEN` | Method not allowed in this context. | — |
-| `FILE_NOT_FOUND` | Referenced file/path missing. | — |
-| `OFFLINE` | Target device is offline. | Device not reachable; inform user. |
-| `MAINTENANCE` | Server maintenance. | Back off and retry later. |
-| `OVERLOAD` / `TOO_MANY_REQUESTS` | Rate limited / server busy. | **Exponential backoff.** |
-| `OUTDATED` | Client/protocol too old. | — |
-| `INTERNAL_SERVER_ERROR` | Server-side failure. | Retry with backoff. |
-| `STORAGE_*` | Storage interface errors (`STORAGE_NOT_FOUND`, `STORAGE_KEY_NOT_FOUND`, `STORAGE_INVALID_KEY`, `STORAGE_INVALID_STORAGEID`, `STORAGE_ALREADY_EXISTS`, `STORAGE_LIMIT_REACHED`). | Specific to the storage API. |
-| `FAILED` / `UNKNOWN` | Generic failure. | Inspect `data`; retry cautiously. |
+| Type                                | Meaning / typical cause                                                                                                                                                                                                                                    | Recommended handling                                                                                                                        |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TOKEN_INVALID`                     | The session is still alive but the request signature/encryption token is wrong (e.g. a desynced server-token chain).                                                                                                                                       | **Reconnect** (`/my/reconnect`) and retry once; else re-`connect`.                                                                          |
+| `SESSION` / `SESSION_EXPIRED`       | Session expired.                                                                                                                                                                                                                                           | Same as `TOKEN_INVALID`.                                                                                                                    |
+| `AUTH_FAILED`                       | Two distinct cases (verified against the live API): from `/my/connect` it means wrong email/password; from any **session-scoped call** (incl. `/my/reconnect`) it means the session is **dead server-side** (expired, rotated away, unknown sessiontoken). | From `/my/connect`: surface to user, do not retry. From a session call: re-`connect` once (a reconnect would also fail with `AUTH_FAILED`). |
+| `CHALLENGE_FAILED`                  | Signature/handshake mismatch.                                                                                                                                                                                                                              | Check your signing (exact query string, correct token bytes).                                                                               |
+| `EMAIL_INVALID` / `EMAIL_FORBIDDEN` | Bad/blocked email.                                                                                                                                                                                                                                         | User error.                                                                                                                                 |
+| `ERROR_EMAIL_NOT_CONFIRMED`         | Account email not confirmed.                                                                                                                                                                                                                               | User must confirm.                                                                                                                          |
+| `BAD_PARAMETERS`                    | Wrong `params` shape — **usually an object passed raw instead of stringified** (§4.3), or wrong arity.                                                                                                                                                     | Fix encoding.                                                                                                                               |
+| `BAD_REQUEST`                       | Malformed request/envelope.                                                                                                                                                                                                                                | Check envelope JSON, content-type.                                                                                                          |
+| `API_COMMAND_NOT_FOUND`             | Unknown method path.                                                                                                                                                                                                                                       | Typo in `url`/path.                                                                                                                         |
+| `API_INTERFACE_NOT_FOUND`           | Unknown namespace.                                                                                                                                                                                                                                         | Typo.                                                                                                                                       |
+| `METHOD_FORBIDDEN`                  | Method not allowed in this context.                                                                                                                                                                                                                        | —                                                                                                                                           |
+| `FILE_NOT_FOUND`                    | Referenced file/path missing.                                                                                                                                                                                                                              | —                                                                                                                                           |
+| `OFFLINE`                           | Target device is offline.                                                                                                                                                                                                                                  | Device not reachable; inform user.                                                                                                          |
+| `MAINTENANCE`                       | Server maintenance.                                                                                                                                                                                                                                        | Back off and retry later.                                                                                                                   |
+| `OVERLOAD` / `TOO_MANY_REQUESTS`    | Rate limited / server busy.                                                                                                                                                                                                                                | **Exponential backoff.**                                                                                                                    |
+| `OUTDATED`                          | Client/protocol too old.                                                                                                                                                                                                                                   | —                                                                                                                                           |
+| `INTERNAL_SERVER_ERROR`             | Server-side failure.                                                                                                                                                                                                                                       | Retry with backoff.                                                                                                                         |
+| `STORAGE_*`                         | Storage interface errors (`STORAGE_NOT_FOUND`, `STORAGE_KEY_NOT_FOUND`, `STORAGE_INVALID_KEY`, `STORAGE_INVALID_STORAGEID`, `STORAGE_ALREADY_EXISTS`, `STORAGE_LIMIT_REACHED`).                                                                            | Specific to the storage API.                                                                                                                |
+| `FAILED` / `UNKNOWN`                | Generic failure.                                                                                                                                                                                                                                           | Inspect `data`; retry cautiously.                                                                                                           |
 
 ## 6.4 Recommended handling summary
 

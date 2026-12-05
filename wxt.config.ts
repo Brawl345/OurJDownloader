@@ -30,9 +30,7 @@ export default defineConfig({
       action: {
         default_title: '__MSG_extensionName__',
       },
-      ...(updates && browser === 'chrome'
-        ? { update_url: `${updateBase}/updates.xml` }
-        : {}),
+      ...(updates && browser === 'chrome' ? { update_url: `${updateBase}/updates.xml` } : {}),
       permissions: [
         'activeTab',
         'contextMenus',
@@ -65,9 +63,7 @@ export default defineConfig({
           data_collection_permissions: {
             required: ['authenticationInfo'],
           },
-          ...(updates && browser === 'firefox'
-            ? { update_url: `${updateBase}/updates.json` }
-            : {}),
+          ...(updates && browser === 'firefox' ? { update_url: `${updateBase}/updates.json` } : {}),
         },
       },
     };

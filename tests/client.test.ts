@@ -62,9 +62,7 @@ describe('serverCall reconnect + retry-once (docs §2.5)', () => {
       .mockResolvedValueOnce(response(200, reconnectBody))
       .mockResolvedValueOnce(response(200, listBody));
 
-    const result = await serverCall<{ list: { id: string }[] }>(
-      '/my/listdevices',
-    );
+    const result = await serverCall<{ list: { id: string }[] }>('/my/listdevices');
 
     expect(result.list[0]?.id).toBe('d1');
     expect(fetchMock).toHaveBeenCalledTimes(3);
@@ -176,9 +174,7 @@ describe('serverCall recovers from a desynced session via full re-login', () => 
       return response(200, listBody);
     });
 
-    const result = await serverCall<{ list: { id: string }[] }>(
-      '/my/listdevices',
-    );
+    const result = await serverCall<{ list: { id: string }[] }>('/my/listdevices');
 
     expect(result.list[0]?.id).toBe('d1');
     const urls = fetchMock.mock.calls.map((c) => String(c[0]));
@@ -216,9 +212,7 @@ describe('serverCall recovers from a dead session (AUTH_FAILED)', () => {
       return response(200, listBody);
     });
 
-    const result = await serverCall<{ list: { id: string }[] }>(
-      '/my/listdevices',
-    );
+    const result = await serverCall<{ list: { id: string }[] }>('/my/listdevices');
 
     expect(result.list[0]?.id).toBe('d1');
     const urls = fetchMock.mock.calls.map((c) => String(c[0]));
@@ -243,9 +237,7 @@ describe('serverCall recovers from a dead session (AUTH_FAILED)', () => {
 describe('serverCall backoff (docs §6.4)', () => {
   it('retries after an OVERLOAD/429 without reconnecting', async () => {
     const listBody = await encryptWith(SESSION.serverToken, { list: [] });
-    fetchMock
-      .mockResolvedValueOnce(response(429))
-      .mockResolvedValueOnce(response(200, listBody));
+    fetchMock.mockResolvedValueOnce(response(429)).mockResolvedValueOnce(response(200, listBody));
 
     const result = await serverCall<{ list: unknown[] }>('/my/listdevices');
 

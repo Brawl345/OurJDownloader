@@ -1,11 +1,7 @@
 import { defineBackground } from '#imports';
 import { browser } from 'wxt/browser';
 import { addManualLink, updateBadge } from '../lib/basket';
-import {
-  initializeCNL,
-  processCNLRequest,
-  updateRulesetState,
-} from '../lib/cnl/cnl-manager';
+import { initializeCNL, processCNLRequest, updateRulesetState } from '../lib/cnl/cnl-manager';
 import { isCNLRequest } from '../lib/cnl/cnl-service';
 import type { CNLFormData } from '../lib/cnl/cnl-types';
 import { CONTEXT_MENU_IDS } from '../lib/constants';
@@ -93,9 +89,7 @@ export default defineBackground(() => {
   // Keep the CNL ruleset in sync when the setting is toggled from the options page.
   browser.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.general_options) {
-      const next = changes.general_options.newValue as
-        | { cnlEnabled?: boolean }
-        | undefined;
+      const next = changes.general_options.newValue as { cnlEnabled?: boolean } | undefined;
       updateRulesetState(next?.cnlEnabled ?? false);
     }
   });

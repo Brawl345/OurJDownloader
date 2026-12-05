@@ -56,10 +56,7 @@ async function sha256OfHexConcat(aHex: string, bHex: string): Promise<string> {
   return bytesToHex(hash);
 }
 
-export async function hmacSha256Hex(
-  message: string,
-  keyHex: string,
-): Promise<string> {
+export async function hmacSha256Hex(message: string, keyHex: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     'raw',
     hexToBytes(keyHex),
@@ -67,11 +64,7 @@ export async function hmacSha256Hex(
     false,
     ['sign'],
   );
-  const signature = await crypto.subtle.sign(
-    'HMAC',
-    key,
-    encoder.encode(message),
-  );
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(message));
   return bytesToHex(signature);
 }
 
@@ -90,18 +83,11 @@ export function extractKeyAndIv(tokenHex: string): {
   };
 }
 
-export async function aesEncrypt(
-  plaintext: string,
-  tokenHex: string,
-): Promise<string> {
+export async function aesEncrypt(plaintext: string, tokenHex: string): Promise<string> {
   const { keyHex, ivHex } = extractKeyAndIv(tokenHex);
-  const key = await crypto.subtle.importKey(
-    'raw',
-    hexToBytes(keyHex),
-    { name: 'AES-CBC' },
-    false,
-    ['encrypt'],
-  );
+  const key = await crypto.subtle.importKey('raw', hexToBytes(keyHex), { name: 'AES-CBC' }, false, [
+    'encrypt',
+  ]);
   const encrypted = await crypto.subtle.encrypt(
     { name: 'AES-CBC', iv: hexToBytes(ivHex) },
     key,
@@ -110,18 +96,11 @@ export async function aesEncrypt(
   return bytesToBase64(encrypted);
 }
 
-export async function aesDecrypt(
-  encryptedBase64: string,
-  tokenHex: string,
-): Promise<string> {
+export async function aesDecrypt(encryptedBase64: string, tokenHex: string): Promise<string> {
   const { keyHex, ivHex } = extractKeyAndIv(tokenHex);
-  const key = await crypto.subtle.importKey(
-    'raw',
-    hexToBytes(keyHex),
-    { name: 'AES-CBC' },
-    false,
-    ['decrypt'],
-  );
+  const key = await crypto.subtle.importKey('raw', hexToBytes(keyHex), { name: 'AES-CBC' }, false, [
+    'decrypt',
+  ]);
   const decrypted = await crypto.subtle.decrypt(
     { name: 'AES-CBC', iv: hexToBytes(ivHex) },
     key,
@@ -156,10 +135,7 @@ export function chainServerToken(
 }
 
 // The device token is stateless: always SHA256(deviceSecret || sessiontoken).
-export function deviceToken(
-  deviceSecretHex: string,
-  sessionTokenHex: string,
-): Promise<string> {
+export function deviceToken(deviceSecretHex: string, sessionTokenHex: string): Promise<string> {
   return sha256OfHexConcat(deviceSecretHex, sessionTokenHex);
 }
 

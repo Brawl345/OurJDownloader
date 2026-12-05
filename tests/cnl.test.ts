@@ -1,10 +1,6 @@
 import { AES, CBC, Hex, NoPadding, Utf8 } from 'crypto-es';
 import { describe, expect, it } from 'vitest';
-import {
-  decryptCNL,
-  extractFormData,
-  isCNLRequest,
-} from '../lib/cnl/cnl-service';
+import { decryptCNL, extractFormData, isCNLRequest } from '../lib/cnl/cnl-service';
 
 const KEY_HEX = '0f1e2d3c4b5a69788796a5b4c3d2e1f0';
 
@@ -44,9 +40,7 @@ describe('extractFormData', () => {
 
 describe('decryptCNL', () => {
   it('decrypts a crypted+jk payload into clean links', async () => {
-    const crypted = encryptLinks(
-      'http://example.com/file1\nhttp://example.com/file2',
-    );
+    const crypted = encryptLinks('http://example.com/file1\nhttp://example.com/file2');
     const result = await decryptCNL({
       crypted: [crypted],
       jk: [`function f(){ return '${KEY_HEX}'; }`],
@@ -55,10 +49,7 @@ describe('decryptCNL', () => {
       source: ['http://source.example'],
     });
 
-    expect(result.links).toEqual([
-      'http://example.com/file1',
-      'http://example.com/file2',
-    ]);
+    expect(result.links).toEqual(['http://example.com/file1', 'http://example.com/file2']);
     expect(result.packageName).toBe('My Package');
     expect(result.passwords).toEqual(['extractpw', 'downloadpw']);
     expect(result.sourceUrl).toBe('http://source.example');

@@ -19,9 +19,7 @@ export function extractFormData(formData: CNLFormData): CNLFormData | null {
   return { crypted, jk, urls, passwords, package: pkg, source };
 }
 
-export async function decryptCNL(
-  formData: CNLFormData,
-): Promise<CNLDecryptedData> {
+export async function decryptCNL(formData: CNLFormData): Promise<CNLDecryptedData> {
   let decryptedLinks: string;
 
   if (formData.urls?.[0]) {

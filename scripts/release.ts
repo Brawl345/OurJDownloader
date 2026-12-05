@@ -41,13 +41,7 @@ const CHROME_BIN =
 const OUTPUT_DIR = resolve('output');
 const BUILD_DIR = resolve('.output');
 const PEM = resolve('public.pem');
-const TRACKED = [
-  'package.json',
-  'package-lock.json',
-  'CHANGES.md',
-  'updates.json',
-  'updates.xml',
-];
+const TRACKED = ['package.json', 'package-lock.json', 'CHANGES.md', 'updates.json', 'updates.xml'];
 
 function fail(message: string): never {
   console.error(`❌ ${message}`);
@@ -126,24 +120,13 @@ function readConfig(): Config {
 
 function preflight(config: Config): void {
   step('Preflight');
-  const dirty = capture('git', [
-    'status',
-    '--porcelain',
-    '--untracked-files=no',
-  ])
+  const dirty = capture('git', ['status', '--porcelain', '--untracked-files=no'])
     .split('\n')
-    .filter((line) => line && line.slice(3) !== 'CHANGES.md');
+    .filter((line) => line && line.slice(2).trim() !== 'CHANGES.md');
   if (dirty.length > 0 && !config.dryRun) {
     fail(`Uncommitted changes besides CHANGES.md:\n${dirty.join('\n')}`);
   }
-  if (
-    succeeds('git', [
-      'rev-parse',
-      '-q',
-      '--verify',
-      `refs/tags/${config.version}`,
-    ])
-  ) {
+  if (succeeds('git', ['rev-parse', '-q', '--verify', `refs/tags/${config.version}`])) {
     fail(`Tag ${config.version} already exists`);
   }
   if (config.channel !== 'local' && !config.dryRun) {
@@ -154,9 +137,7 @@ function preflight(config: Config): void {
   }
   if (config.channel === 'github' && config.browsers.includes('chrome')) {
     if (!existsSync(PEM)) {
-      fail(
-        'public.pem not found. Never regenerate it: the extension ID would change.',
-      );
+      fail('public.pem not found. Never regenerate it: the extension ID would change.');
     }
     if (!existsSync(CHROME_BIN)) {
       fail(`Chrome not found at ${CHROME_BIN} (set CHROME_BIN)`);
@@ -184,32 +165,21 @@ function takeReleaseNotes(version: string, dryRun: boolean): string {
   const heading = new RegExp(`^## (?:v${escaped}|Unreleased)[ \\t]*$`, 'm');
   const match = heading.exec(text);
   if (!match) {
-    return missing(
-      `CHANGES.md has no "## v${version}" or "## Unreleased" section`,
-    );
+    return missing(`CHANGES.md has no "## v${version}" or "## Unreleased" section`);
   }
 
   const start = match.index + match[0].length;
   const next = text.slice(start).search(/^## /m);
-  const notes = text
-    .slice(start, next === -1 ? undefined : start + next)
-    .trim();
-  if (!notes)
-    return missing(`The section for ${version} in CHANGES.md is empty`);
+  const notes = text.slice(start, next === -1 ? undefined : start + next).trim();
+  if (!notes) return missing(`The section for ${version} in CHANGES.md is empty`);
 
-  writeFileSync(
-    'CHANGES.md',
-    `${text.slice(0, match.index)}## v${version}${text.slice(start)}`,
-  );
+  writeFileSync('CHANGES.md', `${text.slice(0, match.index)}## v${version}${text.slice(start)}`);
   return notes;
 }
 
 function bumpVersion(version: string): void {
   const pkg = readFileSync('package.json', 'utf-8');
-  writeFileSync(
-    'package.json',
-    pkg.replace(/("version"\s*:\s*)"[^"]*"/, `$1"${version}"`),
-  );
+  writeFileSync('package.json', pkg.replace(/("version"\s*:\s*)"[^"]*"/, `$1"${version}"`));
   if (existsSync('package-lock.json')) {
     const lock = readJson<{
       version?: string;
@@ -227,18 +197,9 @@ function npmScript(browser: Browser, kind: 'build' | 'zip'): string {
 }
 
 function chromeExtensionId(): string {
-  const der = execFileSync('openssl', [
-    'pkey',
-    '-in',
-    PEM,
-    '-pubout',
-    '-outform',
-    'DER',
-  ]);
+  const der = execFileSync('openssl', ['pkey', '-in', PEM, '-pubout', '-outform', 'DER']);
   const digest = createHash('sha256').update(der).digest('hex').slice(0, 32);
-  return [...digest]
-    .map((char) => String.fromCharCode(Number.parseInt(char, 16) + 97))
-    .join('');
+  return [...digest].map((char) => String.fromCharCode(Number.parseInt(char, 16) + 97)).join('');
 }
 
 function geckoId(): string {
@@ -275,15 +236,7 @@ function packCrx(target: string): string {
   const keyDir = mkdtempSync(join(tmpdir(), 'release-'));
   const key = join(keyDir, 'key.pem');
   try {
-    execFileSync('openssl', [
-      'pkcs8',
-      '-topk8',
-      '-nocrypt',
-      '-in',
-      PEM,
-      '-out',
-      key,
-    ]);
+    execFileSync('openssl', ['pkcs8', '-topk8', '-nocrypt', '-in', PEM, '-out', key]);
     run(CHROME_BIN, [`--pack-extension=${dir}`, `--pack-extension-key=${key}`]);
   } finally {
     rmSync(keyDir, { recursive: true, force: true });
@@ -362,11 +315,7 @@ function packLocal(config: Config): string[] {
   );
 }
 
-function commitAndTag(
-  version: string,
-  notes: string,
-  onCommitted: () => void,
-): void {
+function commitAndTag(version: string, notes: string, onCommitted: () => void): void {
   step('Committing and tagging');
   run('git', ['add', ...TRACKED.filter((file) => existsSync(file))]);
   run('git', ['commit', '-m', `${version}: release`]);
@@ -380,16 +329,7 @@ function publish(version: string, notes: string, files: string[]): void {
   step('Creating GitHub release');
   run(
     'gh',
-    [
-      'release',
-      'create',
-      version,
-      ...files,
-      '--title',
-      version,
-      '--notes-file',
-      '-',
-    ],
+    ['release', 'create', version, ...files, '--title', version, '--notes-file', '-'],
     notes,
   );
 }
@@ -402,10 +342,7 @@ function main(): void {
   run('npm', ['run', 'check']);
 
   const originals = new Map(
-    TRACKED.filter((file) => existsSync(file)).map((file) => [
-      file,
-      readFileSync(file),
-    ]),
+    TRACKED.filter((file) => existsSync(file)).map((file) => [file, readFileSync(file)]),
   );
   const restore = (): void => {
     for (const [file, content] of originals) writeFileSync(file, content);

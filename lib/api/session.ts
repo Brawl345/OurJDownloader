@@ -31,8 +31,5 @@ export async function clearSession(): Promise<void> {
 }
 
 export async function clearAll(): Promise<void> {
-  await browser.storage.local.remove([
-    STORAGE_KEYS.credentials,
-    STORAGE_KEYS.session,
-  ]);
+  await browser.storage.local.remove([STORAGE_KEYS.credentials, STORAGE_KEYS.session]);
 }

@@ -17,9 +17,7 @@ function notify(message: string): void {
   });
 }
 
-export async function processCNLRequest(
-  requestData: CNLRequestData,
-): Promise<void> {
+export async function processCNLRequest(requestData: CNLRequestData): Promise<void> {
   const options = await getGeneralOptions();
   if (!options.cnlEnabled) return;
 
@@ -59,9 +57,7 @@ export async function processCNLRequest(
 export async function updateRulesetState(enabled: boolean): Promise<void> {
   try {
     await browser.declarativeNetRequest.updateEnabledRulesets(
-      enabled
-        ? { enableRulesetIds: [RULESET_ID] }
-        : { disableRulesetIds: [RULESET_ID] },
+      enabled ? { enableRulesetIds: [RULESET_ID] } : { disableRulesetIds: [RULESET_ID] },
     );
   } catch (error) {
     console.error('CNL: Failed to update ruleset state:', error);

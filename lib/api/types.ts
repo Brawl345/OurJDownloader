@@ -46,14 +46,7 @@ export interface AddLinksOptions {
   destinationFolder?: string | null;
   downloadPassword?: string | null;
   extractPassword?: string | null;
-  priority?:
-    | 'HIGHEST'
-    | 'HIGHER'
-    | 'HIGH'
-    | 'DEFAULT'
-    | 'LOW'
-    | 'LOWER'
-    | 'LOWEST';
+  priority?: 'HIGHEST' | 'HIGHER' | 'HIGH' | 'DEFAULT' | 'LOW' | 'LOWER' | 'LOWEST';
   overwritePackagizerRules?: boolean;
 }
 

@@ -37,12 +37,12 @@ GET /my/listdevices?sessiontoken=<cur>&rid=<rid>&signature=<sig>
 
 Each device:
 
-| Field | Meaning |
-|-------|---------|
-| `id` | 32-hex device id. Goes into the device URL path `t_<sessiontoken>_<id>`. |
-| `name` | User-assigned device name. |
-| `type` | Usually `"jd"` (a JDownloader instance). |
-| `status` | Device status string (may be absent depending on server version). |
+| Field    | Meaning                                                                  |
+| -------- | ------------------------------------------------------------------------ |
+| `id`     | 32-hex device id. Goes into the device URL path `t_<sessiontoken>_<id>`. |
+| `name`   | User-assigned device name.                                               |
+| `type`   | Usually `"jd"` (a JDownloader instance).                                 |
+| `status` | Device status string (may be absent depending on server version).        |
 
 This is the bridge between the two planes: pick a device `id` here, then use the device API
 ([04-device-api.md](04-device-api.md)).
@@ -63,10 +63,10 @@ The following also live on the server plane and follow the same signed-GET shape
 `accountsV2` namespace in [05-endpoints-reference.md](05-endpoints-reference.md)). They are seldom
 needed by automation and are listed for completeness:
 
-| Action | Purpose |
-|--------|---------|
-| `/my/requestterminationemail` | Request an account-termination confirmation email. |
-| password/email change flows | Performed via dedicated server endpoints in the official client; not required for normal API use. |
+| Action                        | Purpose                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| `/my/requestterminationemail` | Request an account-termination confirmation email.                                                |
+| password/email change flows   | Performed via dedicated server endpoints in the official client; not required for normal API use. |
 
 For an automation client you almost always only need **`/my/connect`**, **`/my/listdevices`**,
 **`/my/reconnect`**, and **`/my/disconnect`** plus the device API.

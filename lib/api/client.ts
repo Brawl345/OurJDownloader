@@ -19,12 +19,7 @@ import {
   SessionError,
   toApiError,
 } from './errors';
-import {
-  clearSession,
-  getCredentials,
-  getSession,
-  setSession,
-} from './session';
+import { clearSession, getCredentials, getSession, setSession } from './session';
 import type { DeviceResponse, HandshakeResponse, SessionState } from './types';
 
 const API_ROOT = 'https://api.jdownloader.org';
@@ -64,10 +59,7 @@ function apiErrorFromStatus(status: number): ApiError {
 // Decrypt + parse a response body. A body may be Base64 AES ciphertext (the
 // normal case) or, for some errors, plaintext JSON (docs §6.1): try JSON first,
 // then decrypt. Throws an ApiError/SessionError on any failure or error shape.
-async function decryptAndParse(
-  response: Response,
-  tokenHex: string,
-): Promise<unknown> {
+async function decryptAndParse(response: Response, tokenHex: string): Promise<unknown> {
   const text = (await response.text()).trim();
   let parsed: unknown;
 
@@ -108,9 +100,7 @@ function validateRid(parsed: unknown, expected: number): void {
 // official addon's RECONNECT_STATE queue + ReconnectLock. Falls back to a direct
 // call where the Web Locks API is unavailable (e.g. unit tests).
 function withReconnectLock<T>(fn: () => Promise<T>): Promise<T> {
-  const locks = (
-    globalThis.navigator as { locks?: { request: LockRequest } } | undefined
-  )?.locks;
+  const locks = (globalThis.navigator as { locks?: { request: LockRequest } } | undefined)?.locks;
   if (!locks) return fn();
   return locks.request(RECONNECT_LOCK, fn);
 }
@@ -120,31 +110,18 @@ function withReconnectLock<T>(fn: () => Promise<T>): Promise<T> {
 // MyJDownloaderClient and the browser addon) send it, and the server scopes the
 // regain token to the appkey — without it every reconnect fails and only a full
 // /my/connect recovers. Param order/casing follow the Java client.
-async function performReconnect(
-  session: SessionState,
-): Promise<SessionState | null> {
+async function performReconnect(session: SessionState): Promise<SessionState | null> {
   const rid = newRid();
   const query = `appkey=${enc(APPKEY)}&sessiontoken=${session.sessiontoken}&regaintoken=${session.regaintoken}&rid=${rid}`;
-  const signature = await hmacSha256Hex(
-    `/my/reconnect?${query}`,
-    session.serverToken,
-  );
+  const signature = await hmacSha256Hex(`/my/reconnect?${query}`, session.serverToken);
 
   try {
-    const response = await fetch(
-      `${API_ROOT}/my/reconnect?${query}&signature=${signature}`,
-    );
-    const parsed = (await decryptAndParse(
-      response,
-      session.serverToken,
-    )) as HandshakeResponse;
+    const response = await fetch(`${API_ROOT}/my/reconnect?${query}&signature=${signature}`);
+    const parsed = (await decryptAndParse(response, session.serverToken)) as HandshakeResponse;
     validateRid(parsed, rid);
     if (!parsed.sessiontoken || !parsed.regaintoken) return null;
 
-    const serverToken = await chainServerToken(
-      session.serverToken,
-      parsed.sessiontoken,
-    );
+    const serverToken = await chainServerToken(session.serverToken, parsed.sessiontoken);
     const next: SessionState = {
       ...session,
       sessiontoken: parsed.sessiontoken,
@@ -198,9 +175,7 @@ function recoverViaSignIn(stale: SessionState): Promise<SessionState | null> {
 //     because then /my/connect itself throws AUTH_FAILED.
 // Both popup and background self-heal this way, so a dead session never
 // requires a manual sign-in from the options page.
-async function withSession<T>(
-  doCall: (session: SessionState) => Promise<T>,
-): Promise<T> {
+async function withSession<T>(doCall: (session: SessionState) => Promise<T>): Promise<T> {
   let session = await getSession();
   if (!session) throw new SessionError('Not signed in');
 
@@ -254,9 +229,7 @@ export async function signIn(): Promise<void> {
   const query = `email=${enc(credentials.email)}&appkey=${enc(APPKEY)}&rid=${rid}`;
   const signature = await hmacSha256Hex(`/my/connect?${query}`, login);
 
-  const response = await fetch(
-    `${API_ROOT}/my/connect?${query}&signature=${signature}`,
-  );
+  const response = await fetch(`${API_ROOT}/my/connect?${query}&signature=${signature}`);
   const parsed = (await decryptAndParse(response, login)) as HandshakeResponse;
   validateRid(parsed, rid);
 
@@ -283,10 +256,7 @@ export async function ensureSignedIn(): Promise<void> {
 
 // A signed GET on the server plane; the decrypted JSON is the result directly
 // (server responses are not wrapped — docs §3.1).
-export function serverCall<T>(
-  endpoint: string,
-  params: Record<string, string> = {},
-): Promise<T> {
+export function serverCall<T>(endpoint: string, params: Record<string, string> = {}): Promise<T> {
   return withSession(async (session) => {
     const rid = newRid();
     const query = new URLSearchParams({
@@ -294,13 +264,8 @@ export function serverCall<T>(
       rid: String(rid),
       ...params,
     }).toString();
-    const signature = await hmacSha256Hex(
-      `${endpoint}?${query}`,
-      session.serverToken,
-    );
-    const response = await fetch(
-      `${API_ROOT}${endpoint}?${query}&signature=${signature}`,
-    );
+    const signature = await hmacSha256Hex(`${endpoint}?${query}`, session.serverToken);
+    const response = await fetch(`${API_ROOT}${endpoint}?${query}&signature=${signature}`);
     const parsed = await decryptAndParse(response, session.serverToken);
     validateRid(parsed, rid);
     return parsed as T;
@@ -325,14 +290,11 @@ export function deviceCall<T>(
     });
     const body = await aesEncrypt(envelope, token);
 
-    const response = await fetch(
-      `${API_ROOT}/t_${session.sessiontoken}_${deviceId}${endpoint}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/aesjson-jd; charset=utf-8' },
-        body,
-      },
-    );
+    const response = await fetch(`${API_ROOT}/t_${session.sessiontoken}_${deviceId}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/aesjson-jd; charset=utf-8' },
+      body,
+    });
     const parsed = await decryptAndParse(response, token);
     validateRid(parsed, rid);
     return (parsed as DeviceResponse<T>).data;

@@ -64,10 +64,7 @@ describe('AES-128-CBC', () => {
       Buffer.from(keyHex, 'hex'),
       Buffer.from(ivHex, 'hex'),
     );
-    const out = Buffer.concat([
-      decipher.update(Buffer.from(cipher, 'base64')),
-      decipher.final(),
-    ]);
+    const out = Buffer.concat([decipher.update(Buffer.from(cipher, 'base64')), decipher.final()]);
     expect(out.toString('utf8')).toBe('cross-checked');
   });
 });
@@ -77,9 +74,7 @@ describe('HMAC signatures (docs §1.6)', () => {
     const keyHex = 'ab'.repeat(32);
     const message = '/my/listdevices?sessiontoken=abc&rid=123';
     expect(await hmacSha256Hex(message, keyHex)).toBe(
-      createHmac('sha256', Buffer.from(keyHex, 'hex'))
-        .update(message)
-        .digest('hex'),
+      createHmac('sha256', Buffer.from(keyHex, 'hex')).update(message).digest('hex'),
     );
   });
 });
@@ -91,9 +86,7 @@ describe('token derivation & chaining (docs §1.4.1)', () => {
 
   it('derives the initial server token from the login secret', async () => {
     const login = await loginSecret('a@b.com', 'pw');
-    expect(await initialServerToken(login, t0)).toBe(
-      sha256ConcatHex(login, t0),
-    );
+    expect(await initialServerToken(login, t0)).toBe(sha256ConcatHex(login, t0));
   });
 
   it('chains the server token across reconnects (regression guard)', async () => {

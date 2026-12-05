@@ -5,10 +5,10 @@ byte-for-byte correct. Implement and unit-test this layer **before** touching an
 
 ## 1.1 The two API planes
 
-| Plane | URL shape | Purpose | Encrypted/signed with |
-|-------|-----------|---------|-----------------------|
-| **Server (management)** | `https://api.jdownloader.org/my/<action>` | Account operations: log in, list devices, reconnect, feedback. | `loginSecret` (only for `/my/connect`), otherwise `serverEncryptionToken` |
-| **Device** | `https://api.jdownloader.org/t_<sessiontoken>_<deviceId>/<namespace>/<method>` | Control a specific JDownloader instance: add links, query downloads, start/stop, etc. | `deviceEncryptionToken` |
+| Plane                   | URL shape                                                                      | Purpose                                                                               | Encrypted/signed with                                                     |
+| ----------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Server (management)** | `https://api.jdownloader.org/my/<action>`                                      | Account operations: log in, list devices, reconnect, feedback.                        | `loginSecret` (only for `/my/connect`), otherwise `serverEncryptionToken` |
+| **Device**              | `https://api.jdownloader.org/t_<sessiontoken>_<deviceId>/<namespace>/<method>` | Control a specific JDownloader instance: add links, query downloads, start/stop, etc. | `deviceEncryptionToken`                                                   |
 
 `<sessiontoken>` and `<deviceId>` are inserted literally into the device URL path, separated by
 underscores, prefixed with `t_`. Example:
@@ -67,7 +67,7 @@ where `sessionTokenBytes = hexDecode(sessiontoken)` (the 32 raw bytes, **not** t
 
 > ⚠️ **`||` is byte concatenation.** You concatenate the 32 raw bytes of the first value with the
 > 32 raw bytes of the session token, giving 64 bytes, then SHA-256 that. A common bug is to
-> concatenate the *hex strings* and hash the ASCII — that gives the wrong token. If you keep tokens
+> concatenate the _hex strings_ and hash the ASCII — that gives the wrong token. If you keep tokens
 > as hex strings internally, you must `hexDecode(a) + hexDecode(b)` before hashing.
 
 ### 1.4.1 Token rotation on reconnect (read carefully)
@@ -93,7 +93,7 @@ So:
 > ⚠️ **Implementation warning.** This chaining is what the official MyJDownloader extension and the
 > reference Python library do, and it is what the server expects. Some simpler reference
 > implementations recompute the server token as `SHA256(loginSecret || currentSessionToken)` every
-> time — this is correct for the *initial* session but **breaks after the first reconnect**, causing
+> time — this is correct for the _initial_ session but **breaks after the first reconnect**, causing
 > silent decryption failures / `403`s. Implement the chaining version. The device token has no such
 > subtlety (always from `deviceSecret`).
 
@@ -115,11 +115,11 @@ IV, not part of the key.
 
 The token used to split depends on the plane:
 
-| What you are doing | Token to split into KEY/IV |
-|--------------------|----------------------------|
-| Decrypt `/my/connect` response | `loginSecret` |
+| What you are doing               | Token to split into KEY/IV      |
+| -------------------------------- | ------------------------------- |
+| Decrypt `/my/connect` response   | `loginSecret`                   |
 | Sign/decrypt other `/my/*` calls | current `serverEncryptionToken` |
-| Encrypt/decrypt device calls | current `deviceEncryptionToken` |
+| Encrypt/decrypt device calls     | current `deviceEncryptionToken` |
 
 ### Worked example with OpenSSL
 

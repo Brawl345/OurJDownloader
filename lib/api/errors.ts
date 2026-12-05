@@ -8,11 +8,7 @@ export interface MyJDownloaderError {
 
 // Error types that mean the session/token is stale and we should reconnect
 // once before giving up (docs §2.5 / §6.4).
-const TOKEN_ERROR_TYPES = new Set([
-  'TOKEN_INVALID',
-  'SESSION',
-  'SESSION_EXPIRED',
-]);
+const TOKEN_ERROR_TYPES = new Set(['TOKEN_INVALID', 'SESSION', 'SESSION_EXPIRED']);
 
 // Error types that warrant an exponential backoff retry (docs §6.4).
 const BACKOFF_ERROR_TYPES = new Set([

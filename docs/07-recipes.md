@@ -134,17 +134,17 @@ aes_dec "$resp" "$device_token" | jq .
 
 ## 7.4 Common recipes (device calls)
 
-| Goal | Method | Params |
-|------|--------|--------|
-| Add URLs | `/linkgrabberv2/addLinks` | `[ stringify(options) ]` |
-| See what's collected | `/linkgrabberv2/queryLinks` | `[ stringify({url:true,bytesTotal:true,availability:true,maxResults:-1,startAt:0}) ]` |
-| Move collected → download list | `/linkgrabberv2/moveToDownloadlist` | `[ linkIds[], packageIds[] ]` |
-| List downloads w/ progress | `/downloadsV2/queryPackages` | `[ stringify({bytesLoaded:true,bytesTotal:true,eta:true,speed:true,status:true,maxResults:-1,startAt:0}) ]` |
-| Start all downloads | `/downloadcontroller/start` | `[]` |
-| Stop all | `/downloadcontroller/stop` | `[]` |
-| Current speed | `/downloadcontroller/getSpeedInBps` | `[]` |
-| Remove items | `/downloadsV2/removeLinks` | `[ linkIds[], packageIds[] ]` |
-| Add a premium account | `/accountsV2/addAccount` | `[ "hoster.com", "user", "pass" ]` |
+| Goal                           | Method                              | Params                                                                                                      |
+| ------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Add URLs                       | `/linkgrabberv2/addLinks`           | `[ stringify(options) ]`                                                                                    |
+| See what's collected           | `/linkgrabberv2/queryLinks`         | `[ stringify({url:true,bytesTotal:true,availability:true,maxResults:-1,startAt:0}) ]`                       |
+| Move collected → download list | `/linkgrabberv2/moveToDownloadlist` | `[ linkIds[], packageIds[] ]`                                                                               |
+| List downloads w/ progress     | `/downloadsV2/queryPackages`        | `[ stringify({bytesLoaded:true,bytesTotal:true,eta:true,speed:true,status:true,maxResults:-1,startAt:0}) ]` |
+| Start all downloads            | `/downloadcontroller/start`         | `[]`                                                                                                        |
+| Stop all                       | `/downloadcontroller/stop`          | `[]`                                                                                                        |
+| Current speed                  | `/downloadcontroller/getSpeedInBps` | `[]`                                                                                                        |
+| Remove items                   | `/downloadsV2/removeLinks`          | `[ linkIds[], packageIds[] ]`                                                                               |
+| Add a premium account          | `/accountsV2/addAccount`            | `[ "hoster.com", "user", "pass" ]`                                                                          |
 
 ## 7.5 Implementation checklist / gotchas
 

@@ -2,17 +2,9 @@
 import { onMounted, ref } from 'vue';
 import { signIn } from '../../lib/api/client';
 import { isAuthError } from '../../lib/api/errors';
-import {
-  clearAll,
-  getCredentials,
-  setCredentials,
-} from '../../lib/api/session';
+import { clearAll, getCredentials, setCredentials } from '../../lib/api/session';
 import { t } from '../../lib/i18n';
-import {
-  type GeneralOptions,
-  getGeneralOptions,
-  setGeneralOptions,
-} from '../../lib/settings';
+import { type GeneralOptions, getGeneralOptions, setGeneralOptions } from '../../lib/settings';
 
 const email = ref('');
 const password = ref('');
@@ -62,10 +54,7 @@ async function save(): Promise<void> {
     show(t('credentialsSaved'), 'success');
   } catch (error) {
     console.error('Sign-in failed:', error);
-    show(
-      isAuthError(error) ? t('authFailed') : t('connectionTestFailed'),
-      'error',
-    );
+    show(isAuthError(error) ? t('authFailed') : t('connectionTestFailed'), 'error');
   } finally {
     saving.value = false;
   }
@@ -179,7 +168,12 @@ onMounted(async () => {
           <input
             type="checkbox"
             :checked="options.basketNotificationsEnabled"
-            @change="updateOption('basketNotificationsEnabled', ($event.target as HTMLInputElement).checked)"
+            @change="
+              updateOption(
+                'basketNotificationsEnabled',
+                ($event.target as HTMLInputElement).checked,
+              )
+            "
           />
           <span class="toggle-text">
             <strong>{{ t('basketNotificationsLabel') }}</strong>
