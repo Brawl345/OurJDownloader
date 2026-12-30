@@ -1,4 +1,4 @@
-## Unreleased
+## v2.1.0
 
 - Add large Click'n'Load packages to the link basket much faster
 - Fix links getting lost when several are added at the same time or while others are being sent
