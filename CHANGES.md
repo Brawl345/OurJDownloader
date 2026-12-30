@@ -1,3 +1,10 @@
+## Unreleased
+
+- Add large Click'n'Load packages to the link basket much faster
+- Fix links getting lost when several are added at the same time or while others are being sent
+- Fix packages being sent twice when an earlier attempt failed halfway
+- Show the link basket in the popup while the devices are still loading
+
 ## v2.0.5
 
 - Fix Click'n'Load on filecrypt.cc

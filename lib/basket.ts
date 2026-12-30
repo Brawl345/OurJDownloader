@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { withLock } from './lock';
 
 export interface CNLData {
   packageName?: string;
@@ -14,6 +15,7 @@ export interface BasketItem {
 }
 
 export const BASKET_STORAGE_KEY = 'linkgrabber_basket';
+const BASKET_LOCK = 'linkgrabber-basket';
 
 export async function getBasket(): Promise<BasketItem[]> {
   const result = await browser.storage.local.get(BASKET_STORAGE_KEY);
@@ -25,28 +27,40 @@ async function saveBasket(items: BasketItem[]): Promise<void> {
   await updateBadge(items.length);
 }
 
-export async function addManualLink(url: string): Promise<boolean> {
-  const basket = await getBasket();
-  if (basket.some((item) => item.url === url)) return false;
-  basket.push({ url, type: 'manual' });
-  await saveBasket(basket);
-  return true;
+function addItems(items: BasketItem[]): Promise<boolean> {
+  return withLock(BASKET_LOCK, async () => {
+    const basket = await getBasket();
+    const known = new Set(basket.map((item) => item.url));
+    const previousCount = basket.length;
+    for (const item of items) {
+      if (known.has(item.url)) continue;
+      known.add(item.url);
+      basket.push(item);
+    }
+    if (basket.length === previousCount) return false;
+    await saveBasket(basket);
+    return true;
+  });
 }
 
-export async function addCNLLink(url: string, cnlData: CNLData): Promise<void> {
-  const basket = await getBasket();
-  if (basket.some((item) => item.url === url)) return;
-  basket.push({ url, type: 'cnl', cnlData });
-  await saveBasket(basket);
+export function addManualLink(url: string): Promise<boolean> {
+  return addItems([{ url, type: 'manual' }]);
 }
 
-export async function removeFromBasket(url: string): Promise<void> {
-  const basket = await getBasket();
-  await saveBasket(basket.filter((item) => item.url !== url));
+export async function addCNLLinks(urls: string[], cnlData: CNLData): Promise<void> {
+  await addItems(urls.map((url) => ({ url, type: 'cnl', cnlData })));
 }
 
-export async function clearBasket(): Promise<void> {
-  await saveBasket([]);
+export function removeFromBasket(urls: string[]): Promise<void> {
+  const removed = new Set(urls);
+  return withLock(BASKET_LOCK, async () => {
+    const basket = await getBasket();
+    await saveBasket(basket.filter((item) => !removed.has(item.url)));
+  });
+}
+
+export function clearBasket(): Promise<void> {
+  return withLock(BASKET_LOCK, () => saveBasket([]));
 }
 
 export async function updateBadge(count?: number): Promise<void> {

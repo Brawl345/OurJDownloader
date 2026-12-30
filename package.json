@@ -35,6 +35,7 @@
   },
   "devDependencies": {
     "@types/chrome": "0.1.42",
+    "@vitejs/plugin-vue": "6.0.7",
     "@vue/test-utils": "2.4.10",
     "@wxt-dev/module-vue": "1.0.3",
     "happy-dom": "20.9.0",

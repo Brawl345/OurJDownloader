@@ -7,7 +7,7 @@ import { signIn } from '../../lib/api/client';
 import { listDevices, pingDevice } from '../../lib/api/devices';
 import { addLinks } from '../../lib/api/linkgrabber';
 import { getCredentials } from '../../lib/api/session';
-import type { JDownloaderDevice } from '../../lib/api/types';
+import type { AddLinksOptions, JDownloaderDevice } from '../../lib/api/types';
 import {
   type BasketItem,
   BASKET_STORAGE_KEY,
@@ -26,6 +26,7 @@ const view = ref<View>('loading');
 const devices = ref<JDownloaderDevice[]>([]);
 const statuses = reactive<Record<string, DeviceStatus>>({});
 const basket = ref<BasketItem[]>([]);
+const loadingDevices = ref(false);
 const loadError = ref(false);
 const busy = ref(false);
 const sendingId = ref<string | null>(null);
@@ -74,6 +75,7 @@ function pingAll(): void {
 
 async function loadDevices(): Promise<void> {
   loadError.value = false;
+  loadingDevices.value = true;
   try {
     devices.value = await fetchDevices();
     pingAll();
@@ -81,7 +83,7 @@ async function loadDevices(): Promise<void> {
     console.error('Failed to load devices:', error);
     loadError.value = true;
   } finally {
-    view.value = 'ready';
+    loadingDevices.value = false;
   }
 }
 
@@ -89,30 +91,31 @@ async function loadBasket(): Promise<void> {
   basket.value = await getBasket();
 }
 
+async function sendItems(
+  deviceId: string,
+  items: BasketItem[],
+  options?: AddLinksOptions,
+): Promise<void> {
+  const urls = items.map((item) => item.url);
+  await addLinks(deviceId, urls, options);
+  await removeFromBasket(urls);
+}
+
 async function sendTo(deviceId: string): Promise<void> {
   if (!hasBasket.value || busy.value) return;
   busy.value = true;
   sendingId.value = deviceId;
   const started = Date.now();
+  const { packages, manual } = groups.value;
   try {
-    for (const pkg of groups.value.packages) {
-      await addLinks(
-        deviceId,
-        pkg.items.map((item) => item.url),
-        {
-          packageName: pkg.name,
-          extractPassword: pkg.passwords[0] ?? null,
-          downloadPassword: pkg.passwords[1] ?? null,
-        },
-      );
+    for (const pkg of packages) {
+      await sendItems(deviceId, pkg.items, {
+        packageName: pkg.name,
+        extractPassword: pkg.passwords[0] ?? null,
+        downloadPassword: pkg.passwords[1] ?? null,
+      });
     }
-    if (groups.value.manual.length) {
-      await addLinks(
-        deviceId,
-        groups.value.manual.map((item) => item.url),
-      );
-    }
-    await clearBasket();
+    if (manual.length) await sendItems(deviceId, manual);
     await holdAnimation(started);
     notify(t('linksSentSuccess'));
   } catch (error) {
@@ -138,11 +141,12 @@ function onStorageChanged(changes: Record<string, { newValue?: unknown }>, area:
 
 onMounted(async () => {
   browser.storage.onChanged.addListener(onStorageChanged);
-  if (!(await getCredentials())) {
+  const [credentials] = await Promise.all([getCredentials(), loadBasket()]);
+  if (!credentials) {
     view.value = 'setup';
     return;
   }
-  await loadBasket();
+  view.value = 'ready';
   await loadDevices();
 });
 
@@ -193,13 +197,16 @@ onUnmounted(() => {
           <button @click="loadDevices">{{ t('refreshButton') }}</button>
         </div>
 
-        <div class="card" v-else-if="devices.length === 0">
+        <div class="card" v-else-if="devices.length === 0 && !loadingDevices">
           <h2>{{ t('noDevicesTitle') }}</h2>
           <p>{{ t('noDevicesMessage') }}</p>
         </div>
 
         <section v-else class="devices">
           <h3>{{ t('devicesTitle') }}</h3>
+          <div v-if="devices.length === 0" class="devices-loading">
+            <span class="spinner"></span>
+          </div>
           <DeviceRow
             v-for="device in devices"
             :key="device.id"
@@ -216,14 +223,14 @@ onUnmounted(() => {
           v-if="hasBasket"
           :groups="groups"
           :count="basket.length"
-          @remove="removeFromBasket"
+          @remove="(url) => removeFromBasket([url])"
           @clear="clearBasket"
         />
       </template>
     </main>
 
     <footer class="actions" v-if="view === 'ready'">
-      <button class="wide" :disabled="busy" @click="loadDevices">
+      <button class="wide" :disabled="busy || loadingDevices" @click="loadDevices">
         {{ t('refreshButton') }}
       </button>
     </footer>
@@ -305,6 +312,14 @@ onUnmounted(() => {
 }
 
 .devices :deep(.device) {
+  margin-bottom: 6px;
+}
+
+.devices-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
   margin-bottom: 6px;
 }
 

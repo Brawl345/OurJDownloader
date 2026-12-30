@@ -19,6 +19,7 @@ import {
   SessionError,
   toApiError,
 } from './errors';
+import { withLock } from '../lock';
 import { clearSession, getCredentials, getSession, setSession } from './session';
 import type { DeviceResponse, HandshakeResponse, SessionState } from './types';
 
@@ -26,8 +27,6 @@ const API_ROOT = 'https://api.jdownloader.org';
 const APPKEY = 'https://nyanya.de';
 const MAX_BACKOFF_ATTEMPTS = 3;
 const RECONNECT_LOCK = 'myjd-reconnect';
-
-type LockRequest = <R>(name: string, callback: () => Promise<R>) => Promise<R>;
 
 function enc(value: string): string {
   return encodeURIComponent(value);
@@ -97,12 +96,9 @@ function validateRid(parsed: unknown, expected: number): void {
 
 // Serialize reconnects across every extension context (popup + background) so
 // the single-use regaintoken is consumed exactly once per rotation — mirrors the
-// official addon's RECONNECT_STATE queue + ReconnectLock. Falls back to a direct
-// call where the Web Locks API is unavailable (e.g. unit tests).
+// official addon's RECONNECT_STATE queue + ReconnectLock.
 function withReconnectLock<T>(fn: () => Promise<T>): Promise<T> {
-  const locks = (globalThis.navigator as { locks?: { request: LockRequest } } | undefined)?.locks;
-  if (!locks) return fn();
-  return locks.request(RECONNECT_LOCK, fn);
+  return withLock(RECONNECT_LOCK, fn);
 }
 
 // /my/reconnect — rotate and CHAIN the server token (docs §1.4.1, §2.3).

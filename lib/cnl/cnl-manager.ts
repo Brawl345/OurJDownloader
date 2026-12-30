@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { addCNLLink } from '../basket';
+import { addCNLLinks } from '../basket';
 import { t } from '../i18n';
 import { getGeneralOptions } from '../settings';
 import { decryptCNL, extractFormData } from './cnl-service';
@@ -29,14 +29,12 @@ export async function processCNLRequest(requestData: CNLRequestData): Promise<vo
     }
 
     const decrypted = await decryptCNL(formData);
-    for (const link of decrypted.links) {
-      await addCNLLink(link, {
-        packageName: decrypted.packageName,
-        passwords: decrypted.passwords,
-        sourceUrl: decrypted.sourceUrl,
-        timestamp: Date.now(),
-      });
-    }
+    await addCNLLinks(decrypted.links, {
+      packageName: decrypted.packageName,
+      passwords: decrypted.passwords,
+      sourceUrl: decrypted.sourceUrl,
+      timestamp: Date.now(),
+    });
 
     if (options.basketNotificationsEnabled) {
       notify(
