@@ -135,15 +135,12 @@
     "message": "Allgemein"
   },
   "basketNotificationsLabel": {
-    "message": "Korb-Benachrichtigungen"
-  },
-  "basketNotificationsDescription": {
-    "message": "Zeige eine Benachrichtigung, wenn Links zum Korb hinzugefügt werden."
+    "message": "Benachrichtigen, wenn Links in den Korb kommen"
   },
   "cnlEnabledLabel": {
     "message": "Click'n'Load aktivieren"
   },
   "cnlEnabledDescription": {
-    "message": "Fange Click'n'Load-Links von Webseiten ab und entschlüssle sie in den Korb."
+    "message": "Links, die du auf Webseiten per Click'n'Load hinzufügst, landen im Korb."
   }
 }

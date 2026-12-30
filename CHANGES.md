@@ -4,6 +4,9 @@
 - Fix links getting lost when several are added at the same time or while others are being sent
 - Fix packages being sent twice when an earlier attempt failed halfway
 - Show the link basket in the popup while the devices are still loading
+- Tidy up the popup and settings design
+- Disable sending to offline devices
+- Fix the logo being hard to see in dark mode
 
 ## v2.0.5
 

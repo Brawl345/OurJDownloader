@@ -135,15 +135,12 @@
     "message": "General"
   },
   "basketNotificationsLabel": {
-    "message": "Basket notifications"
-  },
-  "basketNotificationsDescription": {
-    "message": "Show a notification when links are added to the basket."
+    "message": "Notify me when links are added to the basket"
   },
   "cnlEnabledLabel": {
     "message": "Enable Click'n'Load"
   },
   "cnlEnabledDescription": {
-    "message": "Intercept and decrypt Click'n'Load links from websites into the basket."
+    "message": "Links you add on websites with Click'n'Load go into the basket."
   }
 }

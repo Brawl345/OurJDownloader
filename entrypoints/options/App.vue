@@ -112,7 +112,7 @@ onMounted(async () => {
   <div class="page">
     <div class="container">
       <header class="head">
-        <img src="/icons/48.png" alt="" />
+        <img class="logo" src="/icons/48.png" alt="" />
         <h1>{{ t('optionsTitle') }}</h1>
       </header>
 
@@ -177,7 +177,6 @@ onMounted(async () => {
           />
           <span class="toggle-text">
             <strong>{{ t('basketNotificationsLabel') }}</strong>
-            <small>{{ t('basketNotificationsDescription') }}</small>
           </span>
         </label>
 
@@ -206,11 +205,6 @@ onMounted(async () => {
 .container {
   max-width: 560px;
   margin: 0 auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-  padding: 28px;
 }
 
 .head {
@@ -261,8 +255,9 @@ input[type='password'] {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
+  font-family: inherit;
   font-size: 14px;
 }
 
@@ -350,8 +345,12 @@ input[type='password']:focus {
   font-weight: 400;
 }
 
+.section h2 + .toggle {
+  margin-top: 12px;
+}
+
 .toggle input {
-  margin-top: 3px;
+  margin: 1px 0 0;
   width: 18px;
   height: 18px;
   accent-color: var(--accent);

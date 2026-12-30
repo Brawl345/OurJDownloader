@@ -29,7 +29,7 @@ async function copy(url: string): Promise<void> {
 <template>
   <section class="basket">
     <header class="basket-head">
-      <span class="title">{{ t('linkBasketTitle') }}</span>
+      <h2>{{ t('linkBasketTitle') }}</h2>
       <span class="count">{{ count }}</span>
       <button type="button" class="clear" @click="emit('clear')">
         {{ t('clearBasket') }}
@@ -37,7 +37,7 @@ async function copy(url: string): Promise<void> {
     </header>
 
     <div class="body">
-      <div v-if="groups.manual.length" class="manual">
+      <div v-if="groups.manual.length" class="group">
         <div v-for="item in groups.manual" :key="item.url" class="link">
           <span class="url" :title="item.url" @click="copy(item.url)">{{
             copiedUrl === item.url ? t('linkCopied') : item.url
@@ -46,15 +46,17 @@ async function copy(url: string): Promise<void> {
         </div>
       </div>
 
-      <div v-for="pkg in groups.packages" :key="pkg.name" class="package">
+      <div v-for="pkg in groups.packages" :key="pkg.name" class="group package">
         <button type="button" class="pkg-head" @click="toggle(pkg.name)">
           <span class="chevron" :class="{ open: !collapsed[pkg.name] }">›</span>
           <span class="pkg-name">{{ pkg.name }}</span>
-          <span class="pkg-count">{{ pkg.items.length }}</span>
+          <span class="count">{{ pkg.items.length }}</span>
         </button>
-        <div v-if="pkg.passwords.length" class="pkg-pass">🔒 {{ pkg.passwords[0] }}</div>
-        <div v-show="!collapsed[pkg.name]" class="pkg-links">
-          <div v-for="item in pkg.items" :key="item.url" class="link cnl">
+        <div v-if="pkg.passwords.length" class="pkg-pass">
+          {{ t('passwordLabel') }}: {{ pkg.passwords[0] }}
+        </div>
+        <div v-show="!collapsed[pkg.name]">
+          <div v-for="item in pkg.items" :key="item.url" class="link">
             <span class="url" :title="item.url" @click="copy(item.url)">{{
               copiedUrl === item.url ? t('linkCopied') : item.url
             }}</span>
@@ -67,33 +69,24 @@ async function copy(url: string): Promise<void> {
 </template>
 
 <style scoped>
-.basket {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
-}
-
 .basket-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  padding: 10px 14px;
-  background: var(--surface-2);
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
 
-.title {
-  font-weight: 650;
+.basket-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .count {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
   color: var(--text-muted);
-  background: var(--surface);
-  padding: 2px 8px;
-  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 .clear {
@@ -101,29 +94,39 @@ async function copy(url: string): Promise<void> {
   border: none;
   background: none;
   color: var(--danger);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 6px;
-  border-radius: 6px;
+  font-size: 13px;
+  padding: 0;
 }
 
 .clear:hover {
-  background: var(--danger-soft);
+  text-decoration: underline;
 }
 
 .body {
-  padding: 8px 10px;
-  max-height: 280px;
+  max-height: 220px;
   overflow-y: auto;
+}
+
+.group {
+  padding: 6px 0;
+}
+
+.group + .group {
+  border-top: 1px solid var(--border);
 }
 
 .link {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  padding: 5px 4px;
+  padding: 4px 0;
   font-size: 12px;
   color: var(--text-muted);
+}
+
+.package .link,
+.pkg-pass {
+  padding-left: 16px;
 }
 
 .url {
@@ -154,34 +157,29 @@ async function copy(url: string): Promise<void> {
   background: var(--danger-soft);
 }
 
-.package {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  margin: 6px 0;
-  overflow: hidden;
-}
-
 .pkg-head {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: baseline;
   width: 100%;
-  padding: 8px 10px;
+  padding: 4px 6px 4px 0;
   border: none;
-  background: var(--surface-2);
+  background: none;
   color: var(--text);
   text-align: left;
 }
 
-.pkg-head:hover {
-  background: var(--surface-hover);
-}
-
 .chevron {
-  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  transform-origin: 3px 55%;
   transition: transform 0.15s ease;
   color: var(--text-muted);
   font-size: 15px;
+  line-height: 1;
+}
+
+.pkg-head:hover .chevron {
+  color: var(--text);
 }
 
 .chevron.open {
@@ -190,6 +188,7 @@ async function copy(url: string): Promise<void> {
 
 .pkg-name {
   flex: 1;
+  margin-right: 8px;
   font-weight: 600;
   font-size: 13px;
   white-space: nowrap;
@@ -197,28 +196,10 @@ async function copy(url: string): Promise<void> {
   text-overflow: ellipsis;
 }
 
-.pkg-count {
-  font-size: 10px;
-  color: var(--text-muted);
-  background: var(--surface);
-  padding: 2px 6px;
-  border-radius: 8px;
-}
-
 .pkg-pass {
-  font-size: 11px;
+  padding-bottom: 4px;
+  font-size: 12px;
   color: var(--text-muted);
-  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  padding: 4px 12px;
-  background: var(--surface-2);
-}
-
-.pkg-links {
-  padding: 4px 10px 6px;
-}
-
-.link.cnl {
-  border-left: 2px solid var(--accent);
-  padding-left: 8px;
+  overflow-wrap: anywhere;
 }
 </style>

@@ -12,6 +12,8 @@ const props = defineProps<{
 
 defineEmits<{ select: [] }>();
 
+const offline = computed(() => props.status === 'offline');
+
 const statusTitle = computed(() => {
   if (props.status === 'online') return t('deviceStatusOnline');
   if (props.status === 'offline') return t('deviceStatusOffline');
@@ -23,21 +25,22 @@ const statusTitle = computed(() => {
   <button
     type="button"
     class="device"
-    :class="{ active, sending }"
-    :disabled="busy"
+    :class="{ active: active && !offline, sending, offline }"
+    :disabled="busy || offline"
     @click="$emit('select')"
   >
     <span class="dot" :class="status" :title="statusTitle"></span>
     <span class="name">{{ name }}</span>
-    <span v-if="sending" class="send-hint">{{ t('sendingToDevice') }}</span>
-    <span v-else-if="active" class="send-hint">{{ t('sendToDevice') }}</span>
+    <span v-if="sending" class="hint">{{ t('sendingToDevice') }}</span>
+    <span v-else-if="offline" class="hint">{{ t('deviceStatusOffline') }}</span>
+    <span v-else-if="active" class="hint">{{ t('sendToDevice') }}</span>
   </button>
 </template>
 
 <style scoped>
 .device {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   width: 100%;
   padding: 12px 14px;
@@ -45,6 +48,8 @@ const statusTitle = computed(() => {
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
+  font-size: 14px;
+  line-height: 16px;
   text-align: left;
   transition:
     background 0.15s ease,
@@ -61,37 +66,69 @@ const statusTitle = computed(() => {
   transform: scale(0.99);
 }
 
-.device.sending {
-  position: relative;
-  overflow: hidden;
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.device.offline {
+  color: var(--text-muted);
   opacity: 1;
 }
 
+.device.sending {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: var(--accent);
+  color: var(--text);
+  opacity: 1;
+}
+
+.device.sending::before,
 .device.sending::after {
   content: '';
   position: absolute;
-  inset: 0;
-  pointer-events: none;
+  z-index: -1;
+  left: 0;
+  width: 70%;
+  transform: translateX(-100%);
+  animation: whoosh 0.85s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+
+.device.sending::before {
+  top: 0;
+  bottom: 0;
   background: linear-gradient(
-    100deg,
-    transparent 25%,
-    color-mix(in srgb, var(--accent) 55%, transparent) 50%,
-    transparent 75%
+    to right,
+    transparent,
+    color-mix(in srgb, var(--accent) 8%, transparent) 40%,
+    color-mix(in srgb, var(--accent) 30%, transparent) 92%,
+    transparent
   );
-  transform: translateX(-100%) skewX(-12deg);
-  animation: whoosh 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.device.sending::after {
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--accent) 92%, transparent);
 }
 
 @keyframes whoosh {
   to {
-    transform: translateX(100%) skewX(-12deg);
+    transform: translateX(145%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device.sending {
+    background: var(--accent-soft);
+  }
+
+  .device.sending::before,
+  .device.sending::after {
+    display: none;
   }
 }
 
 .dot {
   flex-shrink: 0;
+  align-self: center;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -100,7 +137,6 @@ const statusTitle = computed(() => {
 
 .dot.online {
   background: var(--online);
-  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.18);
 }
 
 .dot.offline {
@@ -108,7 +144,6 @@ const statusTitle = computed(() => {
 }
 
 .dot.checking {
-  background: var(--unknown);
   animation: pulse 1s ease-in-out infinite;
 }
 
@@ -126,11 +161,12 @@ const statusTitle = computed(() => {
   text-overflow: ellipsis;
 }
 
-.send-hint {
-  font-size: 11px;
-  font-weight: 600;
+.hint {
+  font-size: 13px;
+}
+
+.device.active .hint {
+  font-weight: 550;
   color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 </style>

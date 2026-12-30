@@ -184,26 +184,25 @@ onUnmounted(() => {
         <span class="spinner"></span>
       </div>
 
-      <div v-else-if="view === 'setup'" class="card">
+      <div v-else-if="view === 'setup'" class="notice">
         <h2>{{ t('noCredentialsTitle') }}</h2>
         <p>{{ t('noCredentialsMessage') }}</p>
         <button class="primary" @click="openSettings">{{ t('settingsButton') }}</button>
       </div>
 
       <template v-else>
-        <div class="card error" v-if="loadError">
+        <div class="notice error" v-if="loadError">
           <h2>{{ t('errorTitle') }}</h2>
           <p>{{ t('errorMessage') }}</p>
-          <button @click="loadDevices">{{ t('refreshButton') }}</button>
         </div>
 
-        <div class="card" v-else-if="devices.length === 0 && !loadingDevices">
+        <div class="notice" v-else-if="devices.length === 0 && !loadingDevices">
           <h2>{{ t('noDevicesTitle') }}</h2>
           <p>{{ t('noDevicesMessage') }}</p>
         </div>
 
         <section v-else class="devices">
-          <h3>{{ t('devicesTitle') }}</h3>
+          <h2>{{ t('devicesTitle') }}</h2>
           <div v-if="devices.length === 0" class="devices-loading">
             <span class="spinner"></span>
           </div>
@@ -297,13 +296,10 @@ onUnmounted(() => {
   justify-content: center;
 }
 
-.devices h3 {
+.devices h2 {
   margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .devices {
@@ -323,47 +319,34 @@ onUnmounted(() => {
   margin-bottom: 6px;
 }
 
-.card {
-  text-align: center;
-  padding: 28px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.notice h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.card h2 {
-  margin: 0 0 6px;
-  font-size: 15px;
-}
-
-.card p {
-  margin: 0 0 14px;
+.notice p {
+  margin: 0;
   color: var(--text-muted);
   font-size: 13px;
 }
 
-.card.error h2 {
+.notice.error h2 {
   color: var(--danger);
 }
 
-button.primary,
-.card button {
+.primary {
+  margin-top: 14px;
   padding: 8px 18px;
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--text);
+  background: var(--accent);
+  color: #fff;
   font-weight: 550;
   font-size: 13px;
 }
 
-button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-button.primary:hover {
+.primary:hover {
   background: var(--accent-hover);
 }
 
